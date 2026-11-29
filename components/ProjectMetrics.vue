@@ -9,8 +9,14 @@
         :key="item.key"
         class="cow-metrics__item"
       >
+        <span
+          class="cow-metrics__icon"
+          aria-hidden="true"
+          v-html="item.icon"
+        />
         <p class="cow-metrics__value">{{ item.value }}</p>
         <p class="cow-metrics__label">{{ item.label }}</p>
+        <p class="cow-metrics__note">{{ item.note }}</p>
       </div>
     </div>
   </section>
@@ -20,15 +26,26 @@
 import { onMounted, ref } from 'vue'
 import { makeAPIRequest } from '@/utils'
 
+const I = {
+  wasp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7.2C8.4 5 7 3.6 5.6 3M14 7.2C15.6 5 17 3.6 18.4 3"/><circle cx="12" cy="8.6" r="2"/><ellipse cx="12" cy="13.2" rx="2.1" ry="1.8"/><ellipse cx="12" cy="18.2" rx="2.3" ry="2.6"/><path d="M14.2 12.2c3.4-.6 5.6-3.2 5.2-5.4M9.8 12.2C6.4 11.6 4.2 9 4.6 6.8M10 14.6 7.2 17M14 14.6 16.8 17M10.2 16.4 8 20.4M13.8 16.4 16 20.4"/></svg>',
+  names: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4h7l3 3v13H7z"/><path d="M14 4v3h3M9 12h6M9 16h4"/></svg>',
+  tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M12 8h6v4M12 14H6v4"/></svg>',
+  fossil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M9 12c1.2-1.6 4.8-1.6 6 0M8 15c2-1 6-1 8 0"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h10a3 3 0 0 1 3 3v11H8a3 3 0 0 0-3 3z"/><path d="M5 5v14"/></svg>',
+  cite: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 7h8M8 12h8M8 17h5"/><path d="M5 5h14v14H5z"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="12" rx="1.5"/><circle cx="9" cy="11" r="1.4"/><path d="m8 18 4-4 3 3 2-2 3 3"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10z"/><circle cx="12" cy="11" r="1.8"/></svg>'
+}
+
 const items = ref([
-  { key: 'valid-species', label: 'Valid species', value: '—' },
-  { key: 'described-names', label: 'Described names', value: '—' },
-  { key: 'genera', label: 'Genera', value: '—' },
-  { key: 'fossil-species', label: 'Fossil species', value: '—' },
-  { key: 'references', label: 'References', value: '—' },
-  { key: 'citations', label: 'Citations', value: '—' },
-  { key: 'images', label: 'Images', value: '—' },
-  { key: 'specimens', label: 'Collection objects', value: '—' }
+  { key: 'valid-species', label: 'Valid species', note: 'in 3 families', value: '—', icon: I.wasp },
+  { key: 'described-names', label: 'Described names', note: 'species-group names', value: '—', icon: I.names },
+  { key: 'genera', label: 'Genera', note: 'living and fossil', value: '—', icon: I.tree },
+  { key: 'fossil-species', label: 'Fossil species', note: 'including Stigmaphronidae', value: '—', icon: I.fossil },
+  { key: 'references', label: 'References', note: 'sources in the project', value: '—', icon: I.book },
+  { key: 'citations', label: 'Citations', note: 'uses of those sources', value: '—', icon: I.cite },
+  { key: 'images', label: 'Images', note: 'slides and habitus', value: '—', icon: I.image },
+  { key: 'specimens', label: 'Collection objects', note: 'in the project', value: '—', icon: I.pin }
 ])
 
 function formatCount(value) {

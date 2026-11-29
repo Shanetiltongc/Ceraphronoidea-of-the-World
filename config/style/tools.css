@@ -1119,15 +1119,17 @@
 
 .cow-ty2__more:hover { text-decoration: underline; }
 
-.cow-ty2__split { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1.5rem; align-items: start; margin-top: 0.8rem; }
+.cow-ty2__split { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-top: 0.8rem; }
 
-.cow-ty2__tablewrap { overflow-x: auto; border: 1px solid var(--tp-card-border); border-radius: 12px; background: var(--tp-base-foreground); }
+.cow-ty2__tablewrap { flex: 1 1 60rem; min-width: min(100%, 60rem); overflow-x: auto; border: 1px solid var(--tp-card-border); border-radius: 12px; background: var(--tp-base-foreground); }
+
+.cow-ty2__split > .cow-ty2__panel { flex: 1 1 22rem; width: min(100%, 28rem); max-width: 28rem; }
 
 .prose .cow-ty2 table.cow-ty2__table, .cow-ty2__table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.86rem; }
 
-.cow-ty2__table thead th { position: static; padding: 0; border-bottom: 2px solid var(--tp-base-content); background: var(--tp-base-foreground); text-align: left; }
+.cow-ty2__table thead th { position: static; padding: 0; border-bottom: 1px solid var(--tp-base-content); background: var(--tp-base-foreground); text-align: left; }
 
-.cow-ty2__table thead button { display: inline-flex; gap: 0.3rem; width: 100%; padding: 0.6rem 0.7rem; border: 0; background: none; font-family: var(--cow-mono); font-size: 0.66rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cow-muted); text-align: left; cursor: pointer; }
+.cow-ty2__table thead button { box-sizing: border-box; display: inline-flex; gap: 0.3rem; width: 100%; padding: 0.6rem 0.7rem; border: 0; background: none; font-family: var(--cow-mono); font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cow-muted); text-align: left; white-space: normal; cursor: pointer; }
 
 .cow-ty2__table thead button.is-on, .cow-ty2__table thead button:hover { color: var(--cow-sage); }
 
@@ -1137,7 +1139,7 @@
 
 .cow-ty2__famrow th { padding: 0.9rem 0.7rem 0.35rem; font-family: var(--cow-font-display); font-size: 1.15rem; text-align: left; background: var(--tp-base-foreground); }
 
-.cow-ty2__genrow th { padding: 0.45rem 0.7rem; font-family: var(--cow-font-display); font-size: 0.98rem; color: var(--cow-sage); text-align: left; background: color-mix(in srgb, var(--cow-sage) 5%, transparent); }
+.cow-ty2__genrow th { padding: 0.45rem 0.7rem; font-family: var(--cow-font-display); font-size: 0.98rem; color: var(--cow-sage); text-align: left; background: color-mix(in srgb, var(--cow-sage) 8%, var(--tp-base-foreground)); border-bottom: 1px solid var(--tp-card-border); }
 
 .cow-ty2__famrow small, .cow-ty2__genrow small { font-family: var(--cow-mono); font-size: 0.66rem; font-weight: 400; color: var(--cow-muted); }
 
@@ -1149,7 +1151,9 @@
 
 .cow-ty2__tr.is-sel td:first-child { box-shadow: inset 3px 0 0 var(--cow-brown); }
 
-.cow-ty2__table .c-name { display: flex; gap: 0.6rem; align-items: center; min-width: 15rem; }
+.cow-ty2__table .c-name { min-width: 12rem; vertical-align: middle; }
+
+.cow-ty2__namecell { display: flex; gap: 0.6rem; align-items: center; }
 
 .cow-ty2__mini { flex: none; width: 2.6rem; height: 2rem; overflow: hidden; border-radius: 4px; background: #efece5; }
 
@@ -1159,7 +1163,7 @@
 
 .cow-ty2__table .c-type small { margin-left: 0.3rem; font-size: 0.7rem; color: var(--cow-muted); }
 
-.cow-ty2__table .c-repo { min-width: 11rem; }
+.cow-ty2__table .c-repo { min-width: 9rem; }
 
 .cow-ty2__table .c-repo b { font-family: var(--cow-mono); font-size: 0.72rem; color: var(--cow-sage); }
 
@@ -1167,7 +1171,7 @@
 
 .cow-ty2__table .c-cat { font-family: var(--cow-mono); font-size: 0.75rem; word-break: break-all; }
 
-.cow-ty2__table .c-where { max-width: 16rem; font-size: 0.8rem; color: var(--cow-muted); }
+.cow-ty2__table .c-where { font-size: 0.8rem; color: var(--cow-muted); }
 
 .cow-ty2__table .c-img { font-family: var(--cow-mono); font-size: 0.75rem; text-align: right; }
 
@@ -1209,7 +1213,7 @@
 
 .prose .cow-ty2 a.cow-ty2__popen, .cow-ty2__popen { display: block; margin: 0.9rem 0.9rem 1rem; font-weight: 600; color: var(--cow-sage); text-decoration: none; }
 
-.cow-ty2__table .c-cat { word-break: normal; overflow-wrap: anywhere; min-width: 9rem; }
+.cow-ty2__table .c-cat { word-break: normal; overflow-wrap: anywhere; min-width: 0; }
 
 .cow-ty2__pbig { aspect-ratio: auto; height: 18rem; overflow: hidden; }
 

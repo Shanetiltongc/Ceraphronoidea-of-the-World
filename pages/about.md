@@ -5,24 +5,68 @@ citation: Ceraphronoidea of the World. Taxon pages served from TaxonWorks.
 layout: fullwidth
 ---
 
+<script setup>
+import CuratedDatabase from '../components/CuratedDatabase.global.vue'
+</script>
+
 <plate-strip
   src="/images/about-crassicornis-strip.jpg"
   alt="Head and antenna of Ceraphron crassicornis"
   taxon="Ceraphron crassicornis"
   citation="Harrington, 1899"
-  credit="Photo by: István Mikó"
-  corner="bottom-left"
+  credit="Photo István Mikó"
+  family="Ceraphronidae"
+  corner="bottom-right"
 >
-<div class="cow-intro cow-intro--right">
+<div class="cow-intro cow-intro--about">
 <h1 class="cow-title">{{ frontmatter.title }}</h1>
 <p class="cow-lead">Taxon pages for the superfamily Ceraphronoidea (Hymenoptera).</p>
 <p class="cow-blurb">
 Nomenclature follows Johnson &amp; Musetti (2004), <i>Catalog of Systematic Literature of the Superfamily Ceraphronoidea (Hymenoptera)</i>, covering Ceraphronidae, Megaspilidae, and the extinct Stigmaphronidae.
 </p>
+<div class="cow-intro__wasps">
+<p class="cow-kicker">The wasps</p>
+<h2 class="cow-intro__wasps-title">Small, everywhere, and barely known</h2>
+<p class="cow-lead">Ceraphronoidea are tiny parasitoid wasps, usually one to four millimetres long. Living Ceraphronidae and Megaspilidae, and extinct Stigmaphronidae from Cretaceous amber. Many species are still undescribed.</p>
+</div>
 </div>
 </plate-strip>
 
 <div class="cow-about">
+
+<CuratedDatabase />
+
+<section class="cow-miles" aria-label="Milestones">
+<p class="cow-kicker">Milestones</p>
+<h2>From a catalogue to a living database</h2>
+<ol class="cow-miles__line">
+<li>
+<span class="cow-miles__year">1807</span>
+<b>First publications</b>
+<span>The oldest reference in the database.</span>
+</li>
+<li>
+<span class="cow-miles__year">2004</span>
+<b>World catalogue</b>
+<span>Johnson &amp; Musetti publish the catalogue of the systematic literature of Ceraphronoidea.</span>
+</li>
+<li>
+<span class="cow-miles__year">2010</span>
+<b>Anatomy ontology</b>
+<span>The Hymenoptera Anatomy Ontology gives a shared vocabulary for describing these wasps.</span>
+</li>
+<li>
+<span class="cow-miles__year">2026</span>
+<b>This website</b>
+<span>Ceraphronoidea of the World goes online, built live from TaxonWorks.</span>
+</li>
+<li class="is-next">
+<span class="cow-miles__year">Next</span>
+<b>Data releases</b>
+<span>Versioned releases with a DOI on Zenodo, and more images and host records.</span>
+</li>
+</ol>
+</section>
 
 <h2>Contributors</h2>
 
@@ -89,7 +133,7 @@ Office: Spaulding Hall, Room 201m, Durham, NH 03824
 
 <h2>Data</h2>
 
-<p>Data are curated in a <a href="https://taxonworks.org">TaxonWorks</a> project and served as JSON through the <a href="https://api.taxonworks.org">TaxonWorks API</a>.</p>
+<p>Nomenclature follows Johnson &amp; Musetti (2004). Data are curated in a <a href="https://taxonworks.org">TaxonWorks</a> project and served as JSON through the <a href="https://api.taxonworks.org">TaxonWorks API</a>.</p>
 
 <h2>Technical</h2>
 

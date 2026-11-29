@@ -231,15 +231,17 @@
                   @keydown.enter="select(s, $event)"
                 >
                   <td class="c-name">
-                    <span class="cow-ty2__mini">
-                      <img
-                        v-if="thumbs[s.key]"
-                        :src="thumbs[s.key]"
-                        alt=""
-                        loading="lazy"
-                      />
+                    <span class="cow-ty2__namecell">
+                      <span class="cow-ty2__mini">
+                        <img
+                          v-if="thumbs[s.key]"
+                          :src="thumbs[s.key]"
+                          alt=""
+                          loading="lazy"
+                        />
+                      </span>
+                      <span v-html="s.html" />
                     </span>
-                    <span v-html="s.html" />
                   </td>
                   <td class="c-type">
                     <span :class="['cow-ty2__kind', `is-${primaryOf(s)[0].kind}`]">{{ primaryOf(s)[0].kind }}</span>
@@ -735,7 +737,12 @@ function select(s, e) {
   loadImages(s)
   const box = splitEl.value?.getBoundingClientRect()
   const row = e?.currentTarget?.getBoundingClientRect()
-  if (box && row) {
+  const table = splitEl.value?.querySelector('.cow-ty2__tablewrap')
+  const panel = splitEl.value?.querySelector('.cow-ty2__panel')
+  const stacked = table && panel && panel.offsetTop >= table.offsetTop + table.offsetHeight - 8
+  if (stacked) {
+    panelTop.value = 0
+  } else if (box && row) {
     const panelH = splitEl.value.querySelector('.cow-ty2__panel')?.offsetHeight || 520
     // next to the row, but inside the screen (below the header), and inside the table
     let top = row.top - box.top - 40

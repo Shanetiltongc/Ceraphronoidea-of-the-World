@@ -13,6 +13,7 @@
       :taxon="taxon"
       :citation="citation"
       :credit="credit"
+      :family="family"
       :corner="corner"
     />
   </section>
@@ -33,6 +34,7 @@ const props = defineProps({
   taxon: { type: String, default: '' },
   citation: { type: String, default: '' },
   credit: { type: String, default: 'Photo by: István Mikó' },
+  family: { type: String, default: '' },
   corner: { type: String, default: 'bottom-left' },
   metrics: { type: Boolean, default: false },
   position: { type: String, default: '' },

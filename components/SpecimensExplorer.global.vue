@@ -322,15 +322,17 @@
                     @keydown.enter="select(r, $event)"
                   >
                     <td class="c-name">
-                      <span class="cow-ty2__mini">
-                        <img
-                          v-if="specThumb(r)"
-                          :src="specThumb(r)"
-                          alt=""
-                          loading="lazy"
-                        />
+                      <span class="cow-ty2__namecell">
+                        <span class="cow-ty2__mini">
+                          <img
+                            v-if="specThumb(r)"
+                            :src="specThumb(r)"
+                            alt=""
+                            loading="lazy"
+                          />
+                        </span>
+                        <span v-html="nameHtml(r)" />
                       </span>
-                      <span v-html="nameHtml(r)" />
                     </td>
                     <td class="c-type">
                       <span
@@ -973,7 +975,12 @@ function select(r, e) {
   loadOtu(r.otu_id)
   const box = splitEl.value?.getBoundingClientRect()
   const row = e?.currentTarget?.getBoundingClientRect()
-  if (box && row) {
+  const table = splitEl.value?.querySelector('.cow-ty2__tablewrap')
+  const panel = splitEl.value?.querySelector('.cow-ty2__panel')
+  const stacked = table && panel && panel.offsetTop >= table.offsetTop + table.offsetHeight - 8
+  if (stacked) {
+    panelTop.value = 0
+  } else if (box && row) {
     const panelH = splitEl.value.querySelector('.cow-ty2__panel')?.offsetHeight || 520
     let top = row.top - box.top - 40
     top = Math.min(top, -box.top + window.innerHeight - panelH - 16)
