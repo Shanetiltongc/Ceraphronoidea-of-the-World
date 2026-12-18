@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-The site runs at http://localhost:5173/. Local `base_url` stays `/`. GitHub Actions rewrites it to `/Ceraphronoidea-of-the-World/` for Pages.
+The site runs at http://localhost:5173/. `base_url` is `/` for local development and for GitHub Pages.
 
 ## GitHub Pages
 
