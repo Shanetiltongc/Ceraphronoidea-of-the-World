@@ -28,8 +28,18 @@
         <div class="cow-fo2__extinct">
           <b>†</b>
           <span>
-            <RouterLink :to="{ name: 'otus-id-overview', params: { id: String(STIGMA_OTU) } }">Stigmaphronidae</RouterLink>,
-            an extinct family known only from Cretaceous amber and rock
+            Formerly included:
+            <template
+              v-for="(item, i) in formerIncluded"
+              :key="item.name"
+            >
+              <RouterLink
+                v-if="item.otu"
+                :to="{ name: 'otus-id-overview', params: { id: String(item.otu) } }"
+              ><i v-if="item.italic">{{ item.name }}</i><template v-else>{{ item.name }}</template></RouterLink>
+              <template v-else><i v-if="item.italic">{{ item.name }}</i><template v-else>{{ item.name }}</template></template>{{ i < formerIncluded.length - 1 ? ', ' : '.' }}
+            </template>
+            Excluded from Ceraphronoidea as now classified.
           </span>
         </div>
       </section>
@@ -49,7 +59,7 @@
             :viewBox="`0 0 ${W} ${H}`"
             class="cow-fo2__svg"
             role="img"
-            aria-label="Timeline of fossil Ceraphronoidea"
+            aria-label="Timeline of fossil species historically placed in Ceraphronoidea"
           >
             <!-- geological periods: a coloured strip on top, faint bands below -->
             <g
@@ -477,6 +487,9 @@ const FAMILY_OF_GENUS = {
   Libanophron: 'Stigmaphronidae',
   Stigmaphron: 'Stigmaphronidae',
   Tagsmiphron: 'Stigmaphronidae',
+  Radiophron: 'Radiophronidae',
+  Microcostaphron: 'Radiophronidae',
+  Ceospilus: 'Ceospilus',
   Lagynodes: 'Megaspilidae',
   Prolagynodes: 'Megaspilidae',
   Conostigmus: 'Megaspilidae',
@@ -499,9 +512,23 @@ const periodOf = (ma) => (PERIODS.find((p) => ma <= p.from && ma >= p.to) || {})
 
 const STIGMA_OTU = 1373001
 const STIGMA_TN = 1542779
+const RADIO_TN = 1659249
+const CEOSPILUS_TN = 1659276
 const SUPERFAMILY = 1541972
-const FAMILIES = ['Stigmaphronidae', 'Megaspilidae', 'Ceraphronidae']
+const EXCLUDED = ['Stigmaphronidae', 'Radiophronidae', 'Ceospilus']
+const FAMILIES = ['Stigmaphronidae', 'Radiophronidae', 'Ceospilus', 'Megaspilidae', 'Ceraphronidae']
 const router = useRouter()
+
+const formerIncluded = ref([
+  { name: 'Stigmaphronidae', italic: false, taxonNameId: STIGMA_TN, otu: STIGMA_OTU },
+  { name: 'Radiophronidae', italic: false, taxonNameId: RADIO_TN, otu: 1473997 },
+  { name: 'Ceospilus', italic: true, taxonNameId: CEOSPILUS_TN, otu: 1474023 }
+])
+
+async function otuForName(taxonNameId, fallback) {
+  const { data } = await makeAPIRequest.get('/otus', { params: { taxon_name_id: taxonNameId, per: 1 } })
+  return data?.[0]?.id || fallback || null
+}
 
 const loading = ref(true)
 const rows = ref([])
@@ -516,12 +543,14 @@ const esc = (s) => String(s || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
 onMounted(async () => {
   try {
     const params = { per: 500 }
-    const [fos, st] = await Promise.all([
+    const [fos, st, radio, ceo] = await Promise.all([
       makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': SUPERFAMILY, descendants: true, 'taxon_name_classification[]': 'TaxonNameClassification::Iczn::Fossil' } }),
-      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': STIGMA_TN, descendants: true } })
+      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': STIGMA_TN, descendants: true } }),
+      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': RADIO_TN, descendants: true } }),
+      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': CEOSPILUS_TN, descendants: true } })
     ])
     const m = new Map()
-    ;[...(fos.data || []), ...(st.data || [])]
+    ;[...(fos.data || []), ...(st.data || []), ...(radio.data || []), ...(ceo.data || [])]
       .filter((t) => String(t.rank_string || '').endsWith('Species'))
       .forEach((t) => {
         if (m.has(t.id)) return
@@ -548,6 +577,10 @@ onMounted(async () => {
       ;(data || []).forEach((o) => !otus.has(o.taxon_name_id) && otus.set(o.taxon_name_id, o.id))
     }
     rows.value = list.map((x) => ({ ...x, otu: otus.get(x.id) }))
+    const otuIds = await Promise.all(
+      formerIncluded.value.map((item) => otuForName(item.taxonNameId, item.otu))
+    )
+    formerIncluded.value = formerIncluded.value.map((item, i) => ({ ...item, otu: otuIds[i] || item.otu }))
   } catch {
     rows.value = []
   } finally {
@@ -613,7 +646,7 @@ const lanes = computed(() =>
   FAMILIES.map((f) => {
     const mine = placed.value.filter((r) => r.family === f)
     const ages = mine.map((r) => r.dep.age)
-    const extinct = f === 'Stigmaphronidae'
+    const extinct = EXCLUDED.includes(f)
     return {
       family: f,
       extinct,

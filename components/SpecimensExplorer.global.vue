@@ -571,12 +571,13 @@ import { makeAPIRequest } from '@/utils/request'
 import { resolveAssetUrl } from '@/utils/url'
 import { loadDwc, csv, download } from '../lib/dwc.js'
 import { colorAt } from '../lib/realms.js'
+import { LIVING_FAMILIES } from '../lib/livingFamilies.js'
 
 const router = useRouter()
 const { url: API, project_token: TOKEN, base_url } = __APP_ENV__
 const fullDwc = `${API}/dwc_occurrences.csv?project_token=${TOKEN}`
 const SUPERFAMILY = 1541972
-const CER = ['Ceraphronidae', 'Megaspilidae', 'Stigmaphronidae']
+const CER = LIVING_FAMILIES
 
 // collections: names and (approximate) places, for the map
 const REPOS = {

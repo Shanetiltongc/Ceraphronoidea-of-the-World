@@ -22,12 +22,12 @@ import CuratedDatabase from '../components/CuratedDatabase.global.vue'
 <h1 class="cow-title">{{ frontmatter.title }}</h1>
 <p class="cow-lead">Taxon pages for the superfamily Ceraphronoidea (Hymenoptera).</p>
 <p class="cow-blurb">
-Nomenclature follows Johnson &amp; Musetti (2004), <i>Catalog of Systematic Literature of the Superfamily Ceraphronoidea (Hymenoptera)</i>, covering Ceraphronidae, Megaspilidae, and the extinct Stigmaphronidae.
+Nomenclature follows Johnson &amp; Musetti (2004), <i>Catalog of Systematic Literature of the Superfamily Ceraphronoidea (Hymenoptera)</i>, which originally covered Ceraphronidae, Megaspilidae, and the extinct Stigmaphronidae; current classification does not. Stigmaphronidae, Radiophronidae, and <i>Ceospilus</i> are no longer placed in Ceraphronoidea.
 </p>
 <div class="cow-intro__wasps">
 <p class="cow-kicker">The wasps</p>
 <h2 class="cow-intro__wasps-title">Small, everywhere, and barely known</h2>
-<p class="cow-lead">Ceraphronoidea are tiny parasitoid wasps, usually one to four millimetres long. Living Ceraphronidae and Megaspilidae, and extinct Stigmaphronidae from Cretaceous amber. Many species are still undescribed.</p>
+<p class="cow-lead">Ceraphronoidea are tiny parasitoid wasps, usually one to four millimetres long. Living families are Ceraphronidae and Megaspilidae. Many species are still undescribed.</p>
 </div>
 </div>
 </plate-strip>

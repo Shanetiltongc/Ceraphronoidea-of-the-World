@@ -155,6 +155,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { loadDwc, csv, download, italic } from '../lib/dwc.js'
 import { colorAt, RAMP, isDark } from '../lib/realms.js'
 import { resolveAssetUrl } from '@/utils/url'
+import { LIVING_FAMILIES } from '../lib/livingFamilies.js'
 
 const { base_url } = __APP_ENV__
 
@@ -268,7 +269,11 @@ async function drawMap(world) {
 watch(realm, () => realms.value.forEach((r) => layers[r.name]?.setStyle(styleOf(r))))
 onBeforeUnmount(() => map?.remove())
 
-const cites = computed(() => rows.value.filter((r) => r.basisOfRecord === 'MaterialCitation' && r.locality))
+const cites = computed(() =>
+  rows.value.filter(
+    (r) => r.basisOfRecord === 'MaterialCitation' && r.locality && LIVING_FAMILIES.includes(r.family)
+  )
+)
 // species → the realms it is recorded from
 const bySpecies = computed(() => {
   const m = new Map()

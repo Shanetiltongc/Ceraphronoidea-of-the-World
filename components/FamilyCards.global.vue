@@ -1,9 +1,9 @@
 <template>
   <section
     class="cow-families"
-    aria-label="The three families of Ceraphronoidea"
+    aria-label="The two families of Ceraphronoidea"
   >
-    <h2 class="cow-families__title">Three families</h2>
+    <h2 class="cow-families__title">Two families</h2>
     <div class="cow-families__grid">
       <component
         :is="card.to ? 'router-link' : 'div'"
@@ -20,6 +20,7 @@
         <img
           v-if="card.src"
           class="cow-families__img"
+          :class="card.focus && `cow-families__img--${card.focus}`"
           :src="resolveAssetUrl(card.src, base_url)"
           :alt="card.alt"
         />
@@ -55,6 +56,7 @@ const cards = ref([
     src: '/images/ceraphron-aguinaldoi-hero.jpg',
     alt: 'Ceraphron aguinaldoi',
     chips: ['Living'],
+    focus: 'ceraphron',
     species: '—',
     genera: '—',
     to: ''
@@ -65,17 +67,7 @@ const cards = ref([
     src: '/images/conostigmus-tubifer-point.jpg',
     alt: 'Conostigmus tubifer',
     chips: ['Living'],
-    species: '—',
-    genera: '—',
-    to: ''
-  },
-  {
-    name: 'Stigmaphronidae',
-    taxonNameId: 1542779,
-    src: '',
-    alt: '',
-    chips: ['Extinct', 'Cretaceous'],
-    kind: 'extinct',
+    focus: 'conostigmus',
     species: '—',
     genera: '—',
     to: ''

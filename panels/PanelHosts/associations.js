@@ -2,8 +2,9 @@
 // "Hosts & associations" taxon panel and the Interactions page.
 // Each row: { id, rel, s: {id,label,order,family,genus}, o: {...}, cit }
 import { makeAPIRequest } from '@/utils/request'
+import { LIVING_FAMILIES } from '../../lib/livingFamilies.js'
 
-export const CERAPHRONOID = ['Ceraphronidae', 'Megaspilidae', 'Stigmaphronidae']
+export const CERAPHRONOID = LIVING_FAMILIES
 export const isCeraphronoid = (t) => CERAPHRONOID.includes(t?.family)
 
 // Relationship wording, seen from the subject and from the object

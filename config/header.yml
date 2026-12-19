@@ -7,20 +7,23 @@ header_links:
   - label: Home
     link: /
 
-  - label: Catalogue
-    submenu:
-      - label: Atlas
-        link: /atlas
-      - label: Hosts & interactions
-        link: /interactions
-      - label: Specimens
-        link: /specimens
-      - label: Literature
-        link: /literature
-      - label: Type specimens
-        link: /types
-      - label: Fossils
-        link: /fossils
+  - label: Atlas
+    link: /atlas
+
+  - label: Hosts & interactions
+    link: /interactions
+
+  - label: Specimens
+    link: /specimens
+
+  - label: Literature
+    link: /literature
+
+  - label: Type specimens
+    link: /types
+
+  - label: Fossils
+    link: /fossils
 
   - label: Keys
     link: /keys

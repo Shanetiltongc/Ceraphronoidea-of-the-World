@@ -295,7 +295,7 @@ const SITE = {
     { family: 'Tilton', given: 'Shane', initials: 'S.' }
   ],
   year: 2026,
-  url: 'https://shanetiltongc.github.io/Ceraphronoidea-of-the-World/',
+  url: 'http://ceraphronoidea.org/#/',
   repo: 'https://github.com/Shanetiltongc/Ceraphronoidea-of-the-World',
   imageLicence: 'CC BY-NC-SA 4.0'
 }

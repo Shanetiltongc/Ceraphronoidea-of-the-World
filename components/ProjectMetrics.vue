@@ -38,10 +38,10 @@ const I = {
 }
 
 const items = ref([
-  { key: 'valid-species', label: 'Valid species', note: 'in 3 families', value: '—', icon: I.wasp },
+  { key: 'valid-species', label: 'Valid species', note: 'in 2 families', value: '—', icon: I.wasp },
   { key: 'described-names', label: 'Described names', note: 'species-group names', value: '—', icon: I.names },
   { key: 'genera', label: 'Genera', note: 'living and fossil', value: '—', icon: I.tree },
-  { key: 'fossil-species', label: 'Fossil species', note: 'including Stigmaphronidae', value: '—', icon: I.fossil },
+  { key: 'fossil-species', label: 'Fossil species', note: 'fossil names historically placed here', value: '—', icon: I.fossil },
   { key: 'references', label: 'References', note: 'sources in the project', value: '—', icon: I.book },
   { key: 'citations', label: 'Citations', note: 'uses of those sources', value: '—', icon: I.cite },
   { key: 'images', label: 'Images', note: 'slides and habitus', value: '—', icon: I.image },

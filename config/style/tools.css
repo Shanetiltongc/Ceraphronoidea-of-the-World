@@ -12,7 +12,7 @@
   --cow-heat-ink: var(--cow-night);
 }
 
-.cow-ix { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; box-sizing: border-box; }
+.cow-ix { max-width: 1480px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; box-sizing: border-box; }
 
 .cow-ix__status { color: var(--cow-muted); }
 
@@ -1285,6 +1285,10 @@
 
 .cow-fo2__dot.f-Stigmaphronidae circle:not(.cow-fo2__hit) { fill: #b0562b; }
 
+.cow-fo2__dot.f-Radiophronidae circle:not(.cow-fo2__hit) { fill: #8a4a38; }
+
+.cow-fo2__dot.f-Ceospilus circle:not(.cow-fo2__hit) { fill: #6b5344; }
+
 .cow-fo2__dot.f-Megaspilidae circle:not(.cow-fo2__hit) { fill: var(--cow-sage); }
 
 .cow-fo2__dot.f-Ceraphronidae circle:not(.cow-fo2__hit) { fill: #7a8b2e; }
@@ -1304,6 +1308,10 @@
 .cow-fo2__fam { padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; color: #fff; }
 
 .cow-fo2__fam.f-Stigmaphronidae { background: #b0562b; }
+
+.cow-fo2__fam.f-Radiophronidae { background: #8a4a38; }
+
+.cow-fo2__fam.f-Ceospilus { background: #6b5344; }
 
 .cow-fo2__fam.f-Megaspilidae { background: var(--cow-sage); }
 
@@ -1339,6 +1347,10 @@
 
 .f-Stigmaphronidae .cow-fo2__lanemark { fill: #b0562b; }
 
+.f-Radiophronidae .cow-fo2__lanemark { fill: #8a4a38; }
+
+.f-Ceospilus .cow-fo2__lanemark { fill: #6b5344; }
+
 .f-Megaspilidae .cow-fo2__lanemark { fill: var(--cow-sage); }
 
 .f-Ceraphronidae .cow-fo2__lanemark { fill: #7a8b2e; }
@@ -1346,6 +1358,10 @@
 .cow-fo2__range { stroke-width: 12; stroke-linecap: round; opacity: 0.18; }
 
 .f-Stigmaphronidae .cow-fo2__range { stroke: #b0562b; opacity: 0.22; }
+
+.f-Radiophronidae .cow-fo2__range { stroke: #8a4a38; opacity: 0.22; }
+
+.f-Ceospilus .cow-fo2__range { stroke: #6b5344; opacity: 0.22; }
 
 .f-Megaspilidae .cow-fo2__range { stroke: var(--cow-sage); }
 

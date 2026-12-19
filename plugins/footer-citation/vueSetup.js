@@ -1,7 +1,6 @@
 const PROJECT = 'Ceraphronoidea of the World (TaxonWorks)'
 const LICENSE = '(Text: CC BY; Images: CC BY-NC-SA)'
-const CANONICAL_ORIGIN =
-  'https://shanetiltongc.github.io/Ceraphronoidea-of-the-World'
+const CANONICAL_ORIGIN = 'http://ceraphronoidea.org'
 
 function accessedDate(date = new Date()) {
   return date.toLocaleDateString('en-US', {
