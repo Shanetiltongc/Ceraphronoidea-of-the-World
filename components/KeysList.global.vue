@@ -1,10 +1,5 @@
 <template>
   <div class="cow-keys">
-    <h1 class="cow-keys__heading">Keys</h1>
-    <p class="cow-keys__intro">
-      Open a key, then pick one of the two statements at each step.
-    </p>
-
     <div class="cow-keys-search">
       <input
         v-model="query"

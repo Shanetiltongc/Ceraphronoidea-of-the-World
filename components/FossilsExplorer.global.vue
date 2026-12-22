@@ -48,8 +48,8 @@
       <section class="cow-fo2__block">
         <h2 class="cow-fo2__h2">Through time</h2>
         <p class="cow-fo2__help">
-          Each dot is a species, placed at the age of the deposit it was found in. Hover for details, click to open the
-          species; click a deposit name to list its species below.
+          Each dot is a species, placed at the TaxonWorks midpoint age of its deposit. Hover for details, click to open
+          the species; click a deposit name to list its species below.
         </p>
         <div
           ref="stage"
@@ -217,7 +217,7 @@
             <g
               v-for="s in dots"
               :key="s.id"
-              :class="['cow-fo2__dot', `f-${s.family}`, { 'is-dim': (deposit && deposit !== s.deposit) || (hoverDep && hoverDep !== s.deposit) }]"
+              :class="['cow-fo2__dot', `f-${s.family}`, { 'is-dim': (deposit && deposit !== s.deposit) || (hoverDep && hoverDep !== s.deposit), 'is-uncertain': s.uncertain }]"
               :transform="`translate(${s.x},${s.y})`"
               @mouseenter="tipAt($event, s)"
               @mousemove="tipAt($event, s)"
@@ -229,6 +229,11 @@
                 class="cow-fo2__hit"
               />
               <circle r="7" />
+              <circle
+                v-if="s.uncertain"
+                r="10"
+                class="cow-fo2__uncertain"
+              />
             </g>
 
             <!-- axis -->
@@ -273,19 +278,19 @@
             :style="{ left: `${tip.x}px`, top: `${tip.y}px` }"
           >
             <p v-html="tip.s.html" />
-            <small>{{ tip.s.family }} · {{ tip.s.dep.name }} · ~{{ tip.s.dep.age }} Ma</small>
+            <small>{{ tip.s.family }} · {{ tip.s.dep.name }} · ~{{ tip.s.dep.age }} Ma<template v-if="tip.s.uncertain"> · placement uncertain</template></small>
           </div>
         </div>
         <p
           v-if="unplaced.length"
           class="cow-ix__note"
         >
-          Not on the timeline (deposit to confirm):
+          Not on the timeline (no TaxonWorks age yet):
           <span
             v-for="(s, i) in unplaced"
             :key="s.id"
           ><span v-html="s.html" />{{ i < unplaced.length - 1 ? '; ' : '.' }}</span>
-          Deposits and ages are compiled from the original descriptions and are approximate.
+          Ages and deposits are from TaxonWorks OTU attributes (geological figure plus original descriptions).
         </p>
       </section>
 
@@ -321,7 +326,7 @@
             class="cow-ix__pill"
             @click="deposit = ''"
           >
-            {{ DEPOSITS[deposit].name }} ✕
+            {{ depositLabel }} ✕
           </button>
           <button
             type="button"
@@ -429,54 +434,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { makeAPIRequest } from '@/utils/request'
 import { csv, download } from '../lib/dwc.js'
-
-// Deposits and ages of fossil Ceraphronoidea, compiled from the original
-// descriptions (not stored in TaxonWorks). Ages in million years (Ma), a
-// midpoint and a range. `check: true` marks entries to confirm.
-// lat/lon are approximate, for a future map of the deposits.
-
-const DEPOSITS = {
-  lebanese: { name: 'Lebanese amber', place: 'Lebanon', age: 127, min: 125, max: 130, epoch: 'Early Cretaceous (Barremian)', lat: 33.9, lon: 35.7 },
-  baissa: { name: 'Baissa', place: 'Transbaikalia, Russia', age: 130, min: 125, max: 135, epoch: 'Early Cretaceous', lat: 52.6, lon: 115.0, check: true },
-  bontsagan: { name: 'Bon-Tsagan', place: 'Mongolia', age: 120, min: 113, max: 125, epoch: 'Early Cretaceous (Aptian)', lat: 45.6, lon: 99.0, check: true },
-  spanish: { name: 'Spanish amber (Álava)', place: 'Basque Country, Spain', age: 105, min: 100, max: 110, epoch: 'Early Cretaceous (Albian)', lat: 42.7, lon: -2.7 },
-  burmese: { name: 'Burmese (Kachin) amber', place: 'Myanmar', age: 99, min: 98, max: 100, epoch: 'Late Cretaceous (Cenomanian)', lat: 26.2, lon: 96.6 },
-  taimyr: { name: 'Taimyr amber (Yantardakh)', place: 'Taimyr, Russia', age: 85, min: 83, max: 87, epoch: 'Late Cretaceous (Santonian)', lat: 71.5, lon: 104.0 },
-  canadian: { name: 'Canadian amber', place: 'Alberta & Manitoba, Canada', age: 78, min: 76, max: 80, epoch: 'Late Cretaceous (Campanian)', lat: 49.8, lon: -111.6 },
-  baltic: { name: 'Baltic amber', place: 'Baltic region', age: 42, min: 34, max: 48, epoch: 'Eocene', lat: 54.9, lon: 20.4 },
-  copal: { name: 'East African copal', place: 'Zanzibar, Tanzania', age: 0, min: 0, max: 0.1, epoch: 'Subfossil (Holocene)', lat: -6.2, lon: 39.3, check: true }
-}
-
-// species → deposit (by name, so it survives id changes)
-const FOSSIL_DEPOSIT = {
-  'Allocotidus bruesi': 'canadian',
-  'Aphrostigmon bontsaganicum': 'bontsagan',
-  'Aphrostigmon priapulus': 'bontsagan',
-  'Aphrostigmon vitimense': 'baissa',
-  'Burmaphron iratxoak': 'burmese',
-  'Burmaphron jentilak': 'burmese',
-  'Burmaphron sorginak': 'burmese',
-  'Elasmomorpha melpomene': 'taimyr',
-  'Hippocoon evadne': 'taimyr',
-  'Hippocoon basajauni': 'spanish',
-  'Libanophron sugaar': 'lebanese',
-  'Stigmaphron orphne': 'taimyr',
-  'Tagsmiphron exitorum': 'canadian',
-  'Tagsmiphron leucki': 'canadian',
-  'Tagsmiphron spiculum': 'canadian',
-  'Tagsmiphron olentzero': 'spanish',
-  'Prolagynodes penniger': 'taimyr',
-  'Conostigmus dolicharthrus': 'taimyr',
-  'Dendrocerus dubitatus': 'canadian',
-  'Lagynodes electriphilus': 'baltic',
-  'Lagynodes primordialis': 'baltic',
-  'Lagynodes pseudocarinatus': 'baltic',
-  'Conostigmus juvenilis': 'baltic',
-  'Conostigmus resinae': 'baltic',
-  'Conostigmus succinalis': 'baltic',
-  'Ceraphron fasciatus': 'copal',
-  'Aphanogmus serrulatus': 'copal'
-}
+import { FOSSIL_PREDICATES, depFromAttrs } from '../lib/fossilGazetteer.js'
 
 const FAMILY_OF_GENUS = {
   Allocotidus: 'Stigmaphronidae',
@@ -484,11 +442,13 @@ const FAMILY_OF_GENUS = {
   Burmaphron: 'Stigmaphronidae',
   Elasmomorpha: 'Stigmaphronidae',
   Hippocoon: 'Stigmaphronidae',
+  Iasmaphron: 'Stigmaphronidae',
   Libanophron: 'Stigmaphronidae',
   Stigmaphron: 'Stigmaphronidae',
   Tagsmiphron: 'Stigmaphronidae',
   Radiophron: 'Radiophronidae',
   Microcostaphron: 'Radiophronidae',
+  Letelephron: 'Radiophronidae',
   Ceospilus: 'Ceospilus',
   Lagynodes: 'Megaspilidae',
   Prolagynodes: 'Megaspilidae',
@@ -496,6 +456,8 @@ const FAMILY_OF_GENUS = {
   Dendrocerus: 'Megaspilidae',
   Megaspilus: 'Megaspilidae',
   Trichosteresis: 'Megaspilidae',
+  Spinigaster: 'Megaspilidae',
+  Alphaspilus: 'Megaspilidae',
   Ceraphron: 'Ceraphronidae',
   Aphanogmus: 'Ceraphronidae'
 }
@@ -514,6 +476,7 @@ const STIGMA_OTU = 1373001
 const STIGMA_TN = 1542779
 const RADIO_TN = 1659249
 const CEOSPILUS_TN = 1659276
+const CEOSPILIDAE_TN = 1668132
 const SUPERFAMILY = 1541972
 const EXCLUDED = ['Stigmaphronidae', 'Radiophronidae', 'Ceospilus']
 const FAMILIES = ['Stigmaphronidae', 'Radiophronidae', 'Ceospilus', 'Megaspilidae', 'Ceraphronidae']
@@ -540,22 +503,41 @@ const deposit = ref('')
 
 const esc = (s) => String(s || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 
+async function loadFossilAttrs() {
+  const byOtu = new Map()
+  for (let page = 1; page < 30; page++) {
+    const { data } = await makeAPIRequest.get('/data_attributes', {
+      params: { attribute_subject_type: 'Otu', per: 200, page }
+    })
+    const list = Array.isArray(data) ? data : []
+    list.forEach((a) => {
+      if (!FOSSIL_PREDICATES.includes(a.predicate_name)) return
+      const id = Number(a.attribute_subject_id)
+      const cur = byOtu.get(id) || {}
+      cur[a.predicate_name] = a.value
+      byOtu.set(id, cur)
+    })
+    if (list.length < 200) break
+  }
+  return byOtu
+}
+
 onMounted(async () => {
   try {
     const params = { per: 500 }
-    const [fos, st, radio, ceo] = await Promise.all([
+    const [fos, st, radio, ceo, ceofam] = await Promise.all([
       makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': SUPERFAMILY, descendants: true, 'taxon_name_classification[]': 'TaxonNameClassification::Iczn::Fossil' } }),
       makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': STIGMA_TN, descendants: true } }),
       makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': RADIO_TN, descendants: true } }),
-      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': CEOSPILUS_TN, descendants: true } })
+      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': CEOSPILUS_TN, descendants: true } }),
+      makeAPIRequest.get('/taxon_names', { params: { ...params, 'taxon_name_id[]': CEOSPILIDAE_TN, descendants: true } })
     ])
     const m = new Map()
-    ;[...(fos.data || []), ...(st.data || []), ...(radio.data || []), ...(ceo.data || [])]
+    ;[...(fos.data || []), ...(st.data || []), ...(radio.data || []), ...(ceo.data || []), ...(ceofam.data || [])]
       .filter((t) => String(t.rank_string || '').endsWith('Species'))
       .forEach((t) => {
         if (m.has(t.id)) return
         const genus = String(t.cached).split(' ')[0]
-        const dep = DEPOSITS[FOSSIL_DEPOSIT[t.cached]] ? { key: FOSSIL_DEPOSIT[t.cached], ...DEPOSITS[FOSSIL_DEPOSIT[t.cached]] } : null
         m.set(t.id, {
           id: t.id,
           name: t.cached,
@@ -564,19 +546,64 @@ onMounted(async () => {
           genus,
           family: FAMILY_OF_GENUS[genus] || 'Ceraphronoidea',
           valid: t.cached_is_valid !== false,
-          deposit: dep?.key || '',
-          dep
+          deposit: '',
+          dep: null,
+          uncertain: false,
+          band: ''
         })
       })
-    const list = [...m.values()]
-    // OTUs, for links
     const otus = new Map()
-    const ids = list.map((x) => x.id)
+    const ids = [...m.keys()]
     for (let i = 0; i < ids.length; i += 80) {
       const { data } = await makeAPIRequest.get('/otus', { params: { 'taxon_name_id[]': ids.slice(i, i + 80), per: 500 } })
       ;(data || []).forEach((o) => !otus.has(o.taxon_name_id) && otus.set(o.taxon_name_id, o.id))
     }
-    rows.value = list.map((x) => ({ ...x, otu: otus.get(x.id) }))
+    const attrByOtu = await loadFossilAttrs()
+    const haveOtu = new Set([...otus.values()].map(Number))
+    const extraOtuIds = [...attrByOtu.entries()]
+      .filter(([id, a]) => a.age_ma_mid && !haveOtu.has(Number(id)))
+      .map(([id]) => Number(id))
+    for (const oid of extraOtuIds) {
+      try {
+        const { data: otu } = await makeAPIRequest.get(`/otus/${oid}`)
+        const tnid = otu?.taxon_name_id
+        if (!tnid || m.has(tnid)) continue
+        const { data: t } = await makeAPIRequest.get(`/taxon_names/${tnid}`)
+        const rank = String(t?.rank || t?.rank_string || '').toLowerCase()
+        if (!rank.endsWith('species')) continue
+        const genus = String(t.cached || '').split(' ')[0]
+        m.set(t.id, {
+          id: t.id,
+          name: t.cached,
+          author: t.cached_author_year || '',
+          html: `<i>${esc(t.cached)}</i> ${esc(t.cached_author_year || '')}`,
+          genus,
+          family: FAMILY_OF_GENUS[genus] || 'Ceraphronoidea',
+          valid: t.cached_is_valid !== false,
+          deposit: '',
+          dep: null,
+          uncertain: false,
+          band: ''
+        })
+        otus.set(t.id, otu.id)
+      } catch {
+        /* skip extra OTU */
+      }
+    }
+    const list = [...m.values()]
+    rows.value = list.map((x) => {
+      const otu = otus.get(x.id)
+      const attrs = (otu && attrByOtu.get(Number(otu))) || {}
+      const dep = attrs.fossil_deposit ? depFromAttrs(attrs) : null
+      return {
+        ...x,
+        otu,
+        dep,
+        deposit: dep?.key || '',
+        uncertain: String(attrs.placement_uncertain || '').toLowerCase() === 'yes',
+        band: attrs.fossil_band || ''
+      }
+    })
     const otuIds = await Promise.all(
       formerIncluded.value.map((item) => otuForName(item.taxonNameId, item.otu))
     )
@@ -612,6 +639,7 @@ const laneY = (i) => LANES_Y + LANE * (i + 0.5)
 const ticks = [140, 120, 100, 80, 60, 40, 20, 0]
 const minorTicks = Array.from({ length: 15 }, (_, i) => i * 10)
 const hoverDep = ref('')
+const depositLabel = computed(() => usedDeposits.value.find((d) => d.key === deposit.value)?.name || deposit.value)
 
 // ICS chart colours, used faintly
 const PCOLOR = {
@@ -624,10 +652,13 @@ const PCOLOR = {
 const PABBR = { 'Early Cretaceous': 'Early K', 'Late Cretaceous': 'Late K', Paleogene: 'Pg', Neogene: 'N', Quaternary: 'Q' }
 const PERIODS_C = PERIODS.map((p) => ({ ...p, color: PCOLOR[p.name] || '#ddd', abbr: PABBR[p.name] || '' }))
 
-const SHORT = { copal: 'Copal', lebanese: 'Lebanon', baissa: 'Baissa', bontsagan: 'Bon-Tsagan', spanish: 'Spain', burmese: 'Myanmar', taimyr: 'Taimyr', canadian: 'Canada', baltic: 'Baltic' }
 const usedDeposits = computed(() => {
-  const keys = [...new Set(placed.value.map((r) => r.deposit))]
-  const list = keys.map((k) => ({ key: k, ...DEPOSITS[k], short: SHORT[k] || DEPOSITS[k].name })).sort((a, b) => b.age - a.age)
+  const byKey = new Map()
+  placed.value.forEach((r) => {
+    if (!r.dep?.key || byKey.has(r.dep.key)) return
+    byKey.set(r.dep.key, { ...r.dep })
+  })
+  const list = [...byKey.values()].sort((a, b) => b.age - a.age)
   // pill width from the text; two rows so neighbours do not overlap
   const rowsEnd = [-1e9, -1e9, -1e9]
   list.forEach((d) => {

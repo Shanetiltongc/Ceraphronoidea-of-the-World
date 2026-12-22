@@ -779,14 +779,15 @@ body:has(.cow-search-row) main > .p-4 {
 }
 
 .cow-pagehead {
-  max-width: 1480px;
-  margin: 0 auto;
+  max-width: none;
+  width: 100%;
+  margin: 0;
   padding: 1.25rem 1.5rem 0;
   box-sizing: border-box;
 }
 
 .cow-pagehead--cite {
-  max-width: 1480px;
+  max-width: none;
   box-sizing: border-box;
 }
 
@@ -1229,21 +1230,24 @@ body:has(.cow-search-row) main > .p-4 {
 }
 
 .cow-keys {
-  max-width: 52rem;
+  max-width: none;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 1rem 2.5rem;
+  padding: 1.25rem 1.5rem 2.5rem;
+  box-sizing: border-box;
 }
 
 .cow-keys__heading {
   font-family: var(--cow-font-display);
   font-weight: 600;
-  font-size: 1.75rem;
-  margin: 0 0 0.5rem;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  margin: 0;
 }
 
 .cow-keys__intro {
-  margin: 0 0 1.15rem;
-  max-width: 40rem;
+  margin: 0.35rem 0 1.15rem;
+  max-width: 46rem;
   color: var(--cow-muted);
   font-size: 0.95rem;
   line-height: 1.45;

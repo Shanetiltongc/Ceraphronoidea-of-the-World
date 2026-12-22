@@ -1,7 +1,7 @@
 <template>
   <section
     class="cow-metrics"
-    aria-label="Database counts from this TaxonWorks project"
+    aria-label="Counts for Ceraphronidae and Megaspilidae, plus project totals"
   >
     <div class="cow-metrics__row">
       <div
@@ -39,8 +39,8 @@ const I = {
 
 const items = ref([
   { key: 'valid-species', label: 'Valid species', note: 'in 2 families', value: '—', icon: I.wasp },
-  { key: 'described-names', label: 'Described names', note: 'species-group names', value: '—', icon: I.names },
-  { key: 'genera', label: 'Genera', note: 'living and fossil', value: '—', icon: I.tree },
+  { key: 'described-names', label: 'Described names', note: 'species-group names in 2 families', value: '—', icon: I.names },
+  { key: 'genera', label: 'Genera', note: 'Ceraphronidae and Megaspilidae', value: '—', icon: I.tree },
   { key: 'fossil-species', label: 'Fossil species', note: 'fossil names historically placed here', value: '—', icon: I.fossil },
   { key: 'references', label: 'References', note: 'sources in the project', value: '—', icon: I.book },
   { key: 'citations', label: 'Citations', note: 'uses of those sources', value: '—', icon: I.cite },
@@ -68,32 +68,50 @@ async function countNames(params) {
 }
 
 const SUPERFAMILY = 1541972
+const CERAPHRONIDAE = 1541973
+const MEGASPILIDAE = 1550504
 const STIGMA_TN = 1542779
+const RADIO_TN = 1659249
+const CEOSPILIDAE_TN = 1668132
+const LIVING_FAMILIES = [CERAPHRONIDAE, MEGASPILIDAE]
+const FOSSIL_ROOTS = [SUPERFAMILY, STIGMA_TN, RADIO_TN, CEOSPILIDAE_TN]
+const FOSSIL_CLASS = 'TaxonNameClassification::Iczn::Fossil'
+
+async function sumLivingFamilyCounts(params) {
+  const totals = await Promise.all(
+    LIVING_FAMILIES.map((id) =>
+      countNames({ ...params, 'taxon_name_id[]': id, descendants: true })
+    )
+  )
+  if (totals.some((n) => n == null || !Number.isFinite(n))) return null
+  return totals.reduce((a, b) => a + b, 0)
+}
+
+function isSpeciesRank(taxon) {
+  const rank = String(taxon.rank_string || taxon.rank || '')
+  return rank.endsWith('Species') || rank.toLowerCase() === 'species'
+}
 
 async function countFossilSpecies() {
   const params = { per: 500 }
-  const [fos, stigma] = await Promise.all([
-    makeAPIRequest.get('/taxon_names', {
-      params: {
-        ...params,
-        'taxon_name_id[]': SUPERFAMILY,
-        descendants: true,
-        'taxon_name_classification[]':
-          'TaxonNameClassification::Iczn::Fossil'
-      }
-    }),
-    makeAPIRequest.get('/taxon_names', {
-      params: {
-        ...params,
-        'taxon_name_id[]': STIGMA_TN,
-        descendants: true
-      }
-    })
-  ])
+  const batches = await Promise.all(
+    FOSSIL_ROOTS.map((id) =>
+      makeAPIRequest.get('/taxon_names', {
+        params: {
+          ...params,
+          'taxon_name_id[]': id,
+          descendants: true,
+          'taxon_name_classification[]': FOSSIL_CLASS
+        }
+      })
+    )
+  )
   const ids = new Set()
-  ;[...(fos.data || []), ...(stigma.data || [])]
-    .filter((t) => String(t.rank_string || '').endsWith('Species'))
-    .forEach((t) => ids.add(t.id))
+  batches.forEach((res) => {
+    ;(res.data || [])
+      .filter(isSpeciesRank)
+      .forEach((t) => ids.add(t.id))
+  })
   return ids.size
 }
 
@@ -104,9 +122,9 @@ function setValue(key, value) {
 
 onMounted(async () => {
   const names = Promise.allSettled([
-    countNames({ nomenclature_group: 'Species', otus: true }),
-    countNames({ nomenclature_group: 'Species' }),
-    countNames({ nomenclature_group: 'Genus' }),
+    sumLivingFamilyCounts({ nomenclature_group: 'Species', otus: true }),
+    sumLivingFamilyCounts({ nomenclature_group: 'Species' }),
+    sumLivingFamilyCounts({ nomenclature_group: 'Genus' }),
     countFossilSpecies()
   ])
 
